@@ -1,0 +1,55 @@
+<%- include('partials/navbar') %>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Request Event & Book Forum Hall</h4>
+        </div>
+        <div class="card-body">
+
+          <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger"><%= error %></div>
+          <% } %>
+
+          <form action="/book" method="POST">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label>Event Name</label>
+                <input type="text" name="title" class="form-control" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Department / Club</label>
+                <input type="text" name="dept" class="form-control" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label>Location (Which Hall?)</label>
+              <input type="text" name="location" class="form-control" required>
+            </div>
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label>Date</label>
+                <input type="date" name="date" class="form-control" min="<%= new Date().toISOString().split('T')[0] %>" required>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label>Start Time</label>
+                <input type="time" name="start" class="form-control" required>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label>End Time</label>
+                <input type="time" name="end" class="form-control" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label>Description</label>
+              <textarea name="description" class="form-control" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Submit Request</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

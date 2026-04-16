@@ -1,0 +1,79 @@
+<%- include('partials/navbar') %>
+<div class="container">
+  <h2 class="mb-4">Hello, <%= user.name %>!</h2>
+
+  <ul class="nav nav-tabs" id="profileTabs">
+    <% if(user.role === 'faculty' || user.role === 'admin') { %>
+    <li class="nav-item">
+      <a class="nav-link active" data-bs-toggle="tab" href="#orders">My Food Orders</a>
+    </li>
+    <% } %>
+    <li class="nav-item">
+      <a class="nav-link <%= user.role === 'student' ? 'active' : '' %>" data-bs-toggle="tab" href="#events">My Events</a>
+    </li>
+  </ul>
+
+  <div class="tab-content mt-3">
+    <% if(user.role === 'faculty' || user.role === 'admin') { %>
+    <div class="tab-pane fade show active" id="orders">
+      <table class="table table-striped">
+        <thead class="table-dark">
+          <tr>
+            <th>Order ID</th>
+            <th>Item</th>
+            <th>Room</th>
+            <th>Status</th>
+            <th>Placed At</th>
+            <th>Delivered At</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(o => { %>
+          <tr>
+            <td>#<%= o.id %></td>
+            <td><%= o.foodName %></td>
+            <td><%= o.room %></td>
+            <td>
+              <% if(o.status === 'pending') { %><span class="badge bg-warning text-dark">Pending</span><% } %>
+              <% if(o.status === 'cooking') { %><span class="badge bg-info">Cooking</span><% } %>
+              <% if(o.status === 'sent') { %><span class="badge bg-success">Sent</span><% } %>
+              <% if(o.status === 'rejected') { %><span class="badge bg-danger">Rejected</span><% } %>
+            </td>
+            <td><small><%= o.orderTime %></small></td>
+            <td><small><%= o.deliverTime %></small></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+
+    <div class="tab-pane fade <%= user.role === 'student' ? 'show active' : '' %>" id="events">
+      <table class="table table-striped">
+        <thead class="table-dark">
+          <tr>
+            <th>Event Title</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% events.forEach(e => { %>
+          <tr>
+            <td><%= e.title %></td>
+            <td><%= e.date %> (<%= e.start %> - <%= e.end %>)</td>
+            <td><%= e.location %></td>
+            <td>
+              <% if(e.status === 'pending') { %><span class="badge bg-warning text-dark">Pending</span><% } %>
+              <% if(e.status === 'approved') { %><span class="badge bg-success">Approved</span><% } %>
+              <% if(e.status === 'rejected') { %><span class="badge bg-danger">Rejected</span><% } %>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

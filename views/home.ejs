@@ -1,0 +1,168 @@
+<%- include('partials/navbar') %>
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2><i class="fas fa-utensils text-primary"></i> Food Menu</h2>
+                <% if(user.role === 'admin') { %>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFoodModal"><i
+                        class="fas fa-plus"></i> Add Food</button>
+                <% } %>
+            </div>
+
+            <div class="btn-group mb-4" role="group">
+                <a href="/?category=All"
+                    class="btn btn-outline-primary <%= currentCategory === 'All' ? 'active' : '' %>">All</a>
+                <a href="/?category=Main"
+                    class="btn btn-outline-primary <%= currentCategory === 'Main' ? 'active' : '' %>">Main</a>
+                <a href="/?category=Beverage"
+                    class="btn btn-outline-primary <%= currentCategory === 'Beverage' ? 'active' : '' %>">Beverages</a>
+                <a href="/?category=Dessert"
+                    class="btn btn-outline-primary <%= currentCategory === 'Dessert' ? 'active' : '' %>">Dessert</a>
+            </div>
+
+            <div class="row">
+                <% menu.forEach(item => { %>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <img src="<%= item.image || 'https://via.placeholder.com/150' %>" class="card-img-top"
+                            style="height:200px; object-fit:cover;" alt="<%= item.name %>">
+                        <div class="card-body text-center position-relative">
+
+                            <% if(user.role === 'admin') { %>
+                            <form action="/delete-food/<%= item.id %>" method="POST"
+                                class="position-absolute top-0 end-0 mt-2 me-2">
+                                <button class="btn btn-sm btn-danger shadow-sm"
+                                    onclick="return confirm('Delete this item?')"><i class="fas fa-trash"></i></button>
+                            </form>
+                            <% } %>
+
+                            <h5 class="card-title fw-bold mt-2"><%= item.name %></h5>
+                            <span class="badge bg-secondary mb-2"><%= item.category %></span>
+                            <p class="text-muted small mb-1">Cal: <%= item.calories %> | <i
+                                    class="fas fa-star text-warning"></i> <%= item.rating %></p>
+                            <h4 class="text-primary fw-bold">৳<%= item.price %></h4>
+
+                            <% if(user.role === 'faculty' || user.role === 'admin') { %>
+                            <button class="btn btn-outline-primary w-100 mt-2" data-bs-toggle="modal"
+                                data-bs-target="#orderModal<%= item.id %>"><i class="fas fa-shopping-cart"></i> Order
+                                Now</button>
+
+                            <div class="modal fade" id="orderModal<%= item.id %>" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title">Place Order</h5>
+                                            <button type="button" class="btn-close btn-close-white"
+                                                data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body text-center">
+                                            <img src="<%= item.image || 'https://via.placeholder.com/150' %>"
+                                                class="img-fluid rounded mb-3" style="max-height: 200px;">
+                                            <h4><%= item.name %></h4>
+                                            <h5 class="text-primary">৳<%= item.price %></h5>
+                                            <p class="text-muted small"><strong>Ingredients:</strong>
+                                                <%= item.ingredients %></p>
+                                            <p class="text-muted small">Calories: <%= item.calories %> | <i
+                                                    class="fas fa-star text-warning"></i> <%= item.rating %></p>
+                                            <hr>
+                                            <form action="/order" method="POST" class="text-start">
+                                                <input type="hidden" name="itemId" value="<%= item.id %>">
+                                                <div class="mb-3">
+                                                    <label class="fw-bold">Delivery Room Number</label>
+                                                    <input type="text" name="room" class="form-control" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="fw-bold">Additional Description (Optional)</label>
+                                                    <textarea name="description" class="form-control"
+                                                        placeholder="e.g. Less spicy..."></textarea>
+                                                </div>
+                                                <button type="submit" class="btn btn-success w-100"><i
+                                                        class="fas fa-check"></i> Confirm Order</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <% } else { %>
+                            <div class="alert alert-light border mt-3 py-2 px-1 mb-0" role="alert">
+                                <small class="text-muted"><i class="fas fa-info-circle"></i> Ordering restricted to
+                                    faculty.</small>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+                <% }) %>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Upcoming Events</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        <% events.forEach(e => { %>
+                        <li class="list-group-item">
+                            <strong><%= e.title %></strong><br>
+                            <small class="text-muted"><i class="fas fa-clock"></i> <%= e.date %> | <i
+                                    class="fas fa-map-marker-alt"></i> <%= e.location %></small>
+                        </li>
+                        <% }) %>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-comment-dots"></i> Feedback</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/feedback" method="POST">
+                        <textarea name="message" class="form-control mb-2" rows="3"
+                            placeholder="Let us know what you think..." required></textarea>
+                        <button type="submit" class="btn btn-sm btn-secondary w-100 text-white"><i
+                                class="fas fa-paper-plane"></i> Post Feedback</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<% if(user.role === 'admin') { %>
+<div class="modal fade" id="addFoodModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="/add-food" method="POST">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Add Food Item</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" name="name" class="form-control mb-2" placeholder="Food Name" required>
+                    <select name="category" class="form-control mb-2">
+                        <option value="Main">Main</option>
+                        <option value="Beverage">Beverage</option>
+                        <option value="Dessert">Dessert</option>
+                    </select>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text">৳</span>
+                        <input type="number" step="0.01" name="price" class="form-control" placeholder="Price" required>
+                    </div>
+                    <input type="number" name="calories" class="form-control mb-2" placeholder="Calories" required>
+                    <textarea name="ingredients" class="form-control mb-2" placeholder="Ingredients"></textarea>
+                    <input type="text" name="image" class="form-control mb-2" placeholder="Image URL">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<%- include('partials/footer') %>

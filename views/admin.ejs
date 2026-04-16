@@ -1,0 +1,108 @@
+<%- include('partials/navbar') %>
+<div class="container">
+    <h2 class="mb-4">Admin Dashboard</h2>
+
+    <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link <%= activeTab === 'events' ? 'active' : '' %>" id="events-tab" data-bs-toggle="tab"
+                data-bs-target="#eventReq" type="button" role="tab">
+                Pending Event Requests
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link <%= activeTab === 'orders' ? 'active' : '' %>" id="orders-tab" data-bs-toggle="tab"
+                data-bs-target="#foodOrders" type="button" role="tab">
+                Food Orders
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content mt-3">
+        <div class="tab-pane fade <%= activeTab === 'events' ? 'show active' : '' %>" id="eventReq">
+            <table class="table table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Requester</th>
+                        <th>Requested On</th>
+                        <th>Title</th>
+                        <th>Date & Loc</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% pendingEvents.forEach(e => { %>
+                    <tr>
+                        <td><strong><%= e.userName %></strong></td>
+                        <td><small><%= e.requestDate %></small></td>
+                        <td><%= e.title %> (<%= e.dept %>)</td>
+                        <td><%= e.date %> @ <%= e.location %></td>
+                        <td>
+                            <form action="/admin/event/<%= e.id %>" method="POST" class="d-inline">
+                                <input type="hidden" name="status" value="approved">
+                                <button class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            <form action="/admin/event/<%= e.id %>" method="POST" class="d-inline">
+                                <input type="hidden" name="status" value="rejected">
+                                <button class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tab-pane fade <%= activeTab === 'orders' ? 'show active' : '' %>" id="foodOrders">
+            <div class="row">
+                <div class="col-md-6 border-end">
+                    <h4 class="text-primary">Live Orders</h4>
+                    <% liveOrders.forEach(o => { %>
+                    <div class="card mb-2 border-primary">
+                        <div class="card-body p-2">
+                            <strong><%= o.foodName %></strong> ordered by <%= o.userName %> (Room: <%= o.room %>)<br>
+                            <small class="text-muted">Placed: <%= o.orderTime %></small><br>
+                            <small>Status: <%= o.status %></small>
+                            <% if (o.description) { %>
+                            <br><small>Special Request: <%= o.description %></small>
+                            <% } %>
+                            <div class="mt-2">
+                                <% if(o.status === 'pending') { %>
+                                <form action="/admin/order/<%= o.id %>" method="POST" class="d-inline">
+                                    <input type="hidden" name="status" value="cooking">
+                                    <button class="btn btn-sm btn-warning">Cook</button>
+                                </form>
+                                <% } else if (o.status === 'cooking') { %>
+                                <form action="/admin/order/<%= o.id %>" method="POST" class="d-inline">
+                                    <input type="hidden" name="status" value="sent">
+                                    <button class="btn btn-sm btn-success">Send</button>
+                                </form>
+                                <% } %>
+                                <form action="/admin/order/<%= o.id %>" method="POST" class="d-inline">
+                                    <input type="hidden" name="status" value="rejected">
+                                    <button class="btn btn-sm btn-danger">Reject</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <% }) %>
+                </div>
+
+                <div class="col-md-6">
+                    <h4 class="text-secondary">Order History</h4>
+                    <ul class="list-group">
+                        <% historyOrders.forEach(o => { %>
+                        <li class="list-group-item">
+                            <strong>#<%= o.id %> - <%= o.foodName %></strong> by <%= o.userName %><br>
+                            <small class="text-muted">Placed: <%= o.orderTime %></small><br>
+                            <small class="text-primary">Actioned: <%= o.deliverTime %></small><br>
+                            <% if(o.status === 'sent') { %><span class="badge bg-success">Delivered</span>
+                            <% } else { %><span class="badge bg-danger">Rejected</span><% } %>
+                        </li>
+                        <% }) %>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('partials/footer') %>

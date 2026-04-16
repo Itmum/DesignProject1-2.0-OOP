@@ -1,0 +1,39 @@
+<%- include('partials/navbar') %>
+<div class="container">
+    <h2 class="mb-4">Upcoming Approved Events</h2>
+    <div class="row">
+        <% if (events.length === 0) { %>
+        <div class="col-12">
+            <div class="alert alert-info">No upcoming events scheduled at the moment.</div>
+        </div>
+        <% } %>
+        <% 
+  // Helper function to safely convert "14:30" to "2:30 PM"
+  function formatTime(timeStr) {
+      if (!timeStr) return 'N/A'; // Protects against empty database records
+      const parts = timeStr.split(':');
+      let h = parseInt(parts[0], 10);
+      let m = parts[1];
+      let ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12; // Converts 0 to 12 for midnight
+      return h + ':' + m + ' ' + ampm;
+  }
+%>
+        <% events.forEach(e => { %>
+        <div class="col-md-12 mb-4">
+            <div class="card shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body">
+                    <h4 class="card-title text-primary"><%= e.title %></h4>
+                    <h6 class="card-subtitle mb-2 text-muted"><%= e.dept %></h6>
+                    <hr>
+                    <p class="mb-1"><strong>📍 Location:</strong> <%= e.location %></p>
+                    <p class="mb-1"><strong>📅 Date:</strong> <%= e.date %> (<%= e.start%> to
+                        <%= e.end%>)</p>
+                    <p class="mt-3" style="height: 70px; overflow-y: scroll;"><%= e.description %></p>
+                </div>
+            </div>
+        </div>
+        <% }) %>
+    </div>
+</div>
+<%- include('partials/footer') %>
